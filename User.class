@@ -1,0 +1,49 @@
+package com.healthwallet.healthwallet_backend.member;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import jakarta.validation.Valid;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/wallets/{walletId}/members")
+@CrossOrigin
+public class MemberController {
+
+    @Autowired
+    private MemberService memberService;
+
+    @PostMapping
+    public ResponseEntity<Member> addMember(@PathVariable Long walletId, @Valid @RequestBody Member member) {
+        Member saved = memberService.addMember(walletId, member);
+        if (saved == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(saved);
+    }
+
+    @GetMapping
+    public List<Member> getMembers(@PathVariable Long walletId) {
+        return memberService.getMembersByWallet(walletId);
+    }
+
+    @PutMapping("/{memberId}")
+    public ResponseEntity<Member> updateMember(@PathVariable Long walletId, @PathVariable Long memberId, @Valid @RequestBody Member member) {
+        Member updated = memberService.updateMember(walletId, memberId, member);
+        if (updated == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(updated);
+    }
+
+    @DeleteMapping("/{memberId}")
+    public ResponseEntity<String> deleteMember(@PathVariable Long walletId, @PathVariable Long memberId) {
+        boolean removed = memberService.deleteMember(walletId, memberId);
+        if (!removed) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok("Member deleted successfully");
+    }
+}

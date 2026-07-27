@@ -1,0 +1,20 @@
+package com.healthwallet.healthwallet_backend.prescription;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import java.util.List;
+
+@Service
+public class PrescriptionService {
+
+    @Autowired
+    private PrescriptionRepository prescriptionRepository;
+
+    public Prescription savePrescription(Prescription prescription) {
+        return prescriptionRepository.save(prescription);
+    }
+
+    public List<Prescription> getAllPrescriptions() {
+        return prescriptionRepository.findAll();
+    }
+}

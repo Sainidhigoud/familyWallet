@@ -1,0 +1,62 @@
+package com.healthwallet.healthwallet_backend.member;
+
+import com.healthwallet.healthwallet_backend.wallet.Wallet;
+import com.healthwallet.healthwallet_backend.wallet.WalletRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import java.util.List;
+
+@Service
+public class MemberService {
+
+    @Autowired
+    private MemberRepository memberRepository;
+
+    @Autowired
+    private WalletRepository walletRepository;
+
+    public Member addMember(Long walletId, Member member) {
+        Wallet wallet = walletRepository.findById(walletId).orElse(null);
+        if (wallet == null) {
+            return null;
+        }
+        member.setWallet(wallet);
+        Member saved = memberRepository.save(member);
+        wallet.getMembers().add(saved);
+        walletRepository.save(wallet);
+        return saved;
+    }
+
+    public List<Member> getMembersByWallet(Long walletId) {
+        return memberRepository.findByWalletWalletId(walletId);
+    }
+
+    public Member updateMember(Long walletId, Long memberId, Member updatedMember) {
+        return memberRepository.findById(memberId).map(member -> {
+            if (!member.getWallet().getWalletId().equals(walletId)) {
+                return null;
+            }
+            member.setName(updatedMember.getName());
+            member.setDob(updatedMember.getDob());
+            member.setGender(updatedMember.getGender());
+            member.setRelation(updatedMember.getRelation());
+            member.setBloodGroup(updatedMember.getBloodGroup());
+            member.setHeight(updatedMember.getHeight());
+            member.setWeight(updatedMember.getWeight());
+            member.setAllergies(updatedMember.getAllergies());
+            member.setMedicines(updatedMember.getMedicines());
+            member.setVaccinations(updatedMember.getVaccinations());
+            return memberRepository.save(member);
+        }).orElse(null);
+    }
+
+    public boolean deleteMember(Long walletId, Long memberId) {
+        return memberRepository.findById(memberId).map(member -> {
+            if (!member.getWallet().getWalletId().equals(walletId)) {
+                return false;
+            }
+            memberRepository.delete(member);
+            return true;
+        }).orElse(false);
+    }
+}

@@ -1,0 +1,50 @@
+package com.healthwallet.healthwallet_backend.wallet;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/wallets")
+@CrossOrigin
+public class WalletController {
+
+    @Autowired
+    private WalletService walletService;
+
+    @GetMapping
+    public List<Wallet> getAllWallets() {
+        return walletService.getAllWallets();
+    }
+
+    @GetMapping("/search")
+    public List<Wallet> searchWallets(@RequestParam(required = false) String term) {
+        return walletService.searchWallets(term);
+    }
+
+    @PostMapping
+    public Wallet createWallet(@Valid @RequestBody Wallet wallet) {
+        return walletService.saveWallet(wallet);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Wallet> updateWallet(@PathVariable Long id, @Valid @RequestBody Wallet wallet) {
+        Wallet updated = walletService.updateWallet(id, wallet);
+        if (updated == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(updated);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteWallet(@PathVariable Long id) {
+        return walletService.getWalletById(id)
+                .map(wallet -> {
+                    walletService.deleteWallet(id);
+                    return ResponseEntity.ok("Wallet deleted successfully");
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+}

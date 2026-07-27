@@ -1,0 +1,59 @@
+package com.healthwallet.healthwallet_backend.medicalrecord;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class MedicalRecordService {
+
+    @Autowired
+    private MedicalRecordRepository medicalRecordRepository;
+
+    // Create Record
+    public MedicalRecord saveRecord(MedicalRecord record) {
+        return medicalRecordRepository.save(record);
+    }
+
+    // Get All Records
+    public List<MedicalRecord> getAllRecords() {
+        return medicalRecordRepository.findAll();
+    }
+
+    // Get Record By ID
+    public MedicalRecord getRecordById(Long id) {
+        return medicalRecordRepository.findById(id).orElse(null);
+    }
+
+    // Update Record
+public MedicalRecord updateRecord(Long id, MedicalRecord updatedRecord) {
+
+    MedicalRecord record = medicalRecordRepository.findById(id).orElse(null);
+
+    if (record != null) {
+
+        record.setPatientName(updatedRecord.getPatientName());
+        record.setAge(updatedRecord.getAge());
+        record.setBloodGroup(updatedRecord.getBloodGroup());
+        record.setDisease(updatedRecord.getDisease());
+        record.setDoctor(updatedRecord.getDoctor());
+        record.setPrescription(updatedRecord.getPrescription());
+
+        return medicalRecordRepository.save(record);
+    }
+
+    return null;
+}
+
+    // Delete Record
+    public String deleteRecord(Long id) {
+
+        if (medicalRecordRepository.existsById(id)) {
+            medicalRecordRepository.deleteById(id);
+            return "Medical Record Deleted Successfully!";
+        }
+
+        return "Medical Record Not Found!";
+    }
+}

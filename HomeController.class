@@ -1,0 +1,47 @@
+package com.healthwallet.healthwallet_backend.medicalrecord;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/records")
+public class MedicalRecordController {
+
+    @Autowired
+    private MedicalRecordService medicalRecordService;
+
+    // Create Record
+    @PostMapping
+    public MedicalRecord createRecord(@Valid @RequestBody MedicalRecord record){
+        return medicalRecordService.saveRecord(record);
+    }
+
+    // Get All Records
+    @GetMapping
+    public List<MedicalRecord> getAllRecords() {
+        return medicalRecordService.getAllRecords();
+    }
+
+    // Get Record By ID
+    @GetMapping("/{id}")
+    public MedicalRecord getRecordById(@PathVariable Long id) {
+        return medicalRecordService.getRecordById(id);
+    }
+
+    // Update Record
+@PutMapping("/{id}")
+public MedicalRecord updateRecord(
+@PathVariable Long id,
+@Valid @RequestBody MedicalRecord record) {
+
+    return medicalRecordService.updateRecord(id, record);
+}
+    // Delete Record
+    @DeleteMapping("/{id}")
+    public String deleteRecord(@PathVariable Long id) {
+        return medicalRecordService.deleteRecord(id);
+    }
+}

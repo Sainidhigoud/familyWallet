@@ -1,0 +1,53 @@
+package com.healthwallet.healthwallet_backend.report;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class ReportService {
+
+    @Autowired
+    private ReportRepository reportRepository;
+
+    // Create Report
+    public Report saveReport(Report report) {
+        return reportRepository.save(report);
+    }
+
+    // Get All Reports
+    public List<Report> getAllReports() {
+        return reportRepository.findAll();
+    }
+
+    // Get Report By ID
+    public Report getReportById(Long id) {
+        return reportRepository.findById(id).orElse(null);
+    }
+
+    // Update Report
+    public Report updateReport(Long id, Report updatedReport) {
+        Report report = reportRepository.findById(id).orElse(null);
+        if (report != null) {
+            report.setWalletId(updatedReport.getWalletId());
+            report.setMemberName(updatedReport.getMemberName());
+            report.setReportName(updatedReport.getReportName());
+            report.setReportType(updatedReport.getReportType());
+            report.setReportDate(updatedReport.getReportDate());
+            report.setDoctorName(updatedReport.getDoctorName());
+            report.setResult(updatedReport.getResult());
+            return reportRepository.save(report);
+        }
+        return null;
+    }
+
+    // Delete Report
+    public String deleteReport(Long id) {
+        if (reportRepository.existsById(id)) {
+            reportRepository.deleteById(id);
+            return "Report Deleted Successfully!";
+        }
+        return "Report Not Found!";
+    }
+}

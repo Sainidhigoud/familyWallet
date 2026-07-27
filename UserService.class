@@ -1,0 +1,120 @@
+package com.healthwallet.healthwallet_backend.wallet;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.healthwallet.healthwallet_backend.member.Member;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "wallets")
+public class Wallet {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long walletId;
+
+    @NotBlank(message = "Family name is required")
+    private String familyName;
+
+    @NotBlank(message = "City is required")
+    private String city;
+
+    private String insuranceProvider;
+    private String emergencyContact;
+    private String bloodGroup;
+    private String lastCheckupDate;
+    private String nextCheckupDate;
+
+    @OneToMany(mappedBy = "wallet", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JsonIgnoreProperties("wallet")
+    private List<Member> members = new ArrayList<>();
+
+    @ElementCollection
+    @CollectionTable(name = "wallet_emergency_contacts", joinColumns = @JoinColumn(name = "wallet_id"))
+    private List<EmergencyContact> emergencyContacts = new ArrayList<>();
+
+    public Wallet() {
+    }
+
+    public Long getWalletId() {
+        return walletId;
+    }
+
+    public void setWalletId(Long walletId) {
+        this.walletId = walletId;
+    }
+
+    public String getFamilyName() {
+        return familyName;
+    }
+
+    public void setFamilyName(String familyName) {
+        this.familyName = familyName;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getInsuranceProvider() {
+        return insuranceProvider;
+    }
+
+    public void setInsuranceProvider(String insuranceProvider) {
+        this.insuranceProvider = insuranceProvider;
+    }
+
+    public String getEmergencyContact() {
+        return emergencyContact;
+    }
+
+    public void setEmergencyContact(String emergencyContact) {
+        this.emergencyContact = emergencyContact;
+    }
+
+    public String getBloodGroup() {
+        return bloodGroup;
+    }
+
+    public void setBloodGroup(String bloodGroup) {
+        this.bloodGroup = bloodGroup;
+    }
+
+    public String getLastCheckupDate() {
+        return lastCheckupDate;
+    }
+
+    public void setLastCheckupDate(String lastCheckupDate) {
+        this.lastCheckupDate = lastCheckupDate;
+    }
+
+    public String getNextCheckupDate() {
+        return nextCheckupDate;
+    }
+
+    public void setNextCheckupDate(String nextCheckupDate) {
+        this.nextCheckupDate = nextCheckupDate;
+    }
+
+    public List<Member> getMembers() {
+        return members;
+    }
+
+    public void setMembers(List<Member> members) {
+        this.members = members;
+    }
+
+    public List<EmergencyContact> getEmergencyContacts() {
+        return emergencyContacts;
+    }
+
+    public void setEmergencyContacts(List<EmergencyContact> emergencyContacts) {
+        this.emergencyContacts = emergencyContacts;
+    }
+}

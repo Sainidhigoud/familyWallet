@@ -1,0 +1,46 @@
+package com.healthwallet.healthwallet_backend.report;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/reports")
+public class ReportController {
+
+    @Autowired
+    private ReportService reportService;
+
+    // Create Report
+    @PostMapping
+    public Report createReport(@Valid @RequestBody Report report){
+        return reportService.saveReport(report);
+    }
+
+    // Get All Reports
+    @GetMapping
+    public List<Report> getAllReports() {
+        return reportService.getAllReports();
+    }
+
+    // Get Report By ID
+    @GetMapping("/{id}")
+    public Report getReportById(@PathVariable Long id) {
+        return reportService.getReportById(id);
+    }
+    // Update Report
+@PutMapping("/{id}")
+public Report updateReport(
+@PathVariable Long id,
+@Valid @RequestBody Report report){
+
+    return reportService.updateReport(id, report);
+}
+
+    // Delete Report
+    @DeleteMapping("/{id}")
+    public String deleteReport(@PathVariable Long id) {
+        return reportService.deleteReport(id);
+    }
+}

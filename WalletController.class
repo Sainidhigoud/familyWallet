@@ -1,0 +1,59 @@
+package com.healthwallet.healthwallet_backend.wallet;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@Service
+public class WalletService {
+
+    @Autowired
+    private WalletRepository walletRepository;
+
+    public Wallet saveWallet(Wallet wallet) {
+        return walletRepository.save(wallet);
+    }
+
+    public List<Wallet> getAllWallets() {
+        return walletRepository.findAll();
+    }
+
+    public Optional<Wallet> getWalletById(Long id) {
+        return walletRepository.findById(id);
+    }
+
+    public boolean deleteWallet(Long id) {
+        if (walletRepository.existsById(id)) {
+            walletRepository.deleteById(id);
+            return true;
+        }
+        return false;
+    }
+
+    public Wallet updateWallet(Long id, Wallet updatedWallet) {
+        return walletRepository.findById(id).map(wallet -> {
+            wallet.setFamilyName(updatedWallet.getFamilyName());
+            wallet.setCity(updatedWallet.getCity());
+            wallet.setBloodGroup(updatedWallet.getBloodGroup());
+            wallet.setLastCheckupDate(updatedWallet.getLastCheckupDate());
+            wallet.setNextCheckupDate(updatedWallet.getNextCheckupDate());
+            wallet.setInsuranceProvider(updatedWallet.getInsuranceProvider());
+            wallet.setEmergencyContact(updatedWallet.getEmergencyContact());
+            wallet.setEmergencyContacts(updatedWallet.getEmergencyContacts());
+            return walletRepository.save(wallet);
+        }).orElse(null);
+    }
+
+    public List<Wallet> searchWallets(String term) {
+        if (term == null || term.trim().isEmpty()) {
+            return walletRepository.findAll();
+        }
+        String lowerTerm = term.trim().toLowerCase();
+        return walletRepository.findAll().stream()
+                .filter(wallet -> wallet.getFamilyName().toLowerCase().contains(lowerTerm)
+                        || wallet.getMembers().stream().anyMatch(member -> member.getName() != null && member.getName().toLowerCase().contains(lowerTerm)))
+                .collect(Collectors.toList());
+    }
+}
